@@ -8,6 +8,7 @@ An agent system that calls repair customers, confirms tomorrow's visit, collects
 
 | What to look at | Where |
 |---|---|
+| Demo video, 3 minutes | [docs/demo.mp4](docs/demo.mp4) |
 | Results for the 8 test cases, with transcripts | [docs/test_results.md](docs/test_results.md) |
 | Integration design, one page | [docs/integration_design.pdf](docs/integration_design.pdf) |
 | 10 fine-tuning samples | [data/training_samples.jsonl](data/training_samples.jsonl) |
