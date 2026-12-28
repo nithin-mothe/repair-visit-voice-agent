@@ -1,0 +1,43 @@
+# Runs the agent on GitHub's machine and sends one good and one failed trace to LangSmith.
+# The key is a repository secret named LANGSMITH_API_KEY, so it is never in the code.
+name: LangSmith traces
+on: workflow_dispatch
+
+jobs:
+  traces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: repair
+        ports: ["5433:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+      mongo:
+        image: mongo:7
+        ports: ["27018:27017"]
+    env:
+      LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+      LANGSMITH_ENDPOINT: https://aws.api.smith.langchain.com
+      LANGSMITH_PROJECT: repair-voice-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Install Ollama and the models
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sleep 5
+          ollama pull gemma3:4b
+          ollama pull embeddinggemma
+      - name: Check two test cases
+        run: python run_tests.py 2 3
+      - name: Make the two traces
+        if: env.LANGSMITH_API_KEY != ''
+        run: python make_traces.py
+        env:
+          LANGSMITH_TRACING: "true"
